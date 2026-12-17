@@ -1,23 +1,35 @@
-# SocialHub — 南梁教主个人社交导航
+# SocialHub V2 — 南梁教主个人社交导航
 
-这是可直接部署的纯静态版本。
+一个纯静态、响应式的个人社交导航页。桌面端采用横向 Hero 与六列账号卡片；手机端采用纵向 Hero、双列账号卡片和双列社群卡片。视觉延续粉紫色、猫咪女仆插画与柔和二次元风格。
+
+## 在线地址
+
+- https://social.noahanna.online/
+
+## 页面内容
+
+- 首页 Hero：品牌标题、简介、账号和社群快捷入口。
+- 社交账号：抖音主号、抖音小号、快手、Bilibili、小红书、X。
+- 社群入口：QQ 交流群、微信群、Telegram 群。
+- 页脚：SocialHub 品牌说明。
 
 ## 运行方式
 
-- 本地预览：双击 `index.html` 即可，不需要 `preview.cmd`、Node.js、Python、开发服务器或数据库。
-- Linux 服务器：将仓库克隆到 Nginx 的站点根目录即可。
-- 页面不使用 fetch() 加载本地 JSON，也不依赖 CDN 或第三方脚本，因此 file:// 和 Nginx 静态访问都能正常运行。
+- 本地预览：直接用浏览器打开 `index.html`。
+- Linux 服务器：由 Nginx 直接提供静态文件。
+- 不需要 Node.js、Python、数据库、后端服务或 CDN。
+- 页面样式、脚本和 Hero 插画均内嵌在 `index.html` 中。
 
-## 部署到 Linux + Nginx
+## Linux + Nginx 部署
 
-首次部署：
+网站目录：
 
-```bash
-sudo mkdir -p /var/www/socialhub/public
-sudo git clone https://github.com/NooahAnna/ScoialWeb.git /var/www/socialhub/public
+```text
+/var/www/socialhub/public/
+└── index.html
 ```
 
-Nginx 的站点配置将 root 指向：
+Nginx 对应配置：
 
 ```nginx
 root /var/www/socialhub/public;
@@ -28,56 +40,94 @@ location / {
 }
 ```
 
-检查并重载 Nginx：
+首次部署（仅在目标目录尚不存在且为空时执行）：
 
 ```bash
-sudo nginx -t && sudo systemctl reload nginx
+sudo mkdir -p /var/www/socialhub/public
+sudo git clone https://github.com/NooahAnna/ScoialWeb.git /var/www/socialhub/public
 ```
 
-如果仓库已经克隆过，不要重复 clone；进入目录执行 git pull：
+已有仓库时更新：
 
 ```bash
 cd /var/www/socialhub/public
 sudo git pull --ff-only
 ```
 
-如果服务器站点目录已经有文件，先备份并确认目录内容，再执行 clone/pull，避免覆盖其他网站。
+如果服务器目录已有手动修改，先检查 `git status --short` 并备份，再决定如何同步，不要使用强制覆盖命令。
 
-## 修改账号和社群
+Nginx 配置修改后：
 
-当前为单文件静态版，账号数据直接写在 index.html 底部的 script 中：
+```bash
+sudo nginx -t && sudo systemctl reload nginx
+```
 
-- const accounts = [...]
-- const communities = [...]
+## 修改账号与社群数据
 
-修改 url 字段即可更新主页跳转。只填写本人确认过的 HTTPS 主页链接；留空时页面显示“主页链接待补充”，不会生成猜测链接。
+当前是单文件静态版。编辑 `index.html` 底部脚本中的两个数组：
 
-## 当前链接状态
+- `const accounts = [...]`
+- `const communities = [...]`
 
-| 项目 | 当前配置 | 状态 |
-|---|---|---|
-| Bilibili 南梁教主 | https://space.bilibili.com/309540226 | 已有明确主页链接 |
-| X / Seraphlet | https://x.com/NooahAnna | 已配置 |
-| Telegram 群 | https://t.me/+cfF5RNoq3LtkMDll | 已配置邀请链接 |
-| QQ 交流群 | 973836844 | 支持复制群号 |
-| 抖音主号 / NooahAnna | 未填写 | 等待真实主页分享链接 |
-| 抖音小号 / Seraphlet | 未填写 | 等待真实主页分享链接 |
-| 快手 / NooahAnna | 未填写 | 等待真实主页分享链接 |
-| 小红书 / Nooahanna | 未填写 | 等待真实主页分享链接 |
+### 账号字段
 
-之前提供的抖音搜索页不是个人主页，因此没有被当作主页链接使用。
+| 字段 | 说明 |
+|---|---|
+| `platform` | 平台名称 |
+| `name` | 卡片显示名称 |
+| `description` | 简短介绍 |
+| `id` | 平台账号 ID，用于显示和复制 |
+| `url` | 真实主页 HTTPS 链接；未确认时留空 |
+| `icon` / `iconClass` | 卡片图标与样式 |
 
-## 交互
+主页链接为空时，卡片显示“主页链接待补充”，不会生成猜测链接。已有有效主页链接的卡片可整卡点击，并在新标签页打开；复制 ID 按钮独立工作。
 
-- 配置了主页 URL 的账号卡片，整张卡片可点击并在新标签页打开。
-- 账号 ID 复制按钮独立工作，不会触发主页跳转。
-- 没有 URL 的账号卡片不会跳转，并明确显示待补充状态。
-- QQ 群号可复制，Telegram 群可直接打开邀请链接。
-- 桌面端三列、平板两列、手机单列布局。
+### 社群字段
 
-## 文件说明
+| 字段 | 说明 |
+|---|---|
+| `name` | 社群名称 |
+| `subtitle` | 群号或入口说明 |
+| `description` | 社群简介 |
+| `id` | 可复制的群号（如 QQ 群号） |
+| `url` | 直接加入链接（如 Telegram 邀请链接） |
+| `qrUrl` | 二维码说明/查看页面链接 |
+| `action` | 卡片按钮文字 |
+| `icon` / `iconClass` | 卡片图标与样式 |
 
-- index.html：完整网站。CSS、JS、图标和 Hero 插画均内嵌，不需要其他静态资源。
-- README.md：本部署说明。
+## 当前账号数据
 
-本仓库只放公开网页，不包含服务器密码、SSH 私钥、API Key 或本地开发工具。
+| 平台 | 名称 | ID / 用户名 | 主页状态 |
+|---|---|---|---|
+| 抖音主号 | 南梁教主 | NooahAnna | 待补真实主页链接 |
+| 抖音小号 | 小七 | Seraphlet | 待补真实主页链接 |
+| 快手 | 小七 | NooahAnna | 待补真实主页链接 |
+| Bilibili | 南梁教主 | 309540226 | https://space.bilibili.com/309540226 |
+| 小红书 | 小七 | Nooahanna | 待补真实主页链接 |
+| X | Seraphlet | @NooahAnna | https://x.com/NooahAnna |
+
+抖音搜索页不是个人主页，因此两个抖音主页地址继续留空，等待本人提供真实分享链接。
+
+## 当前社群入口
+
+| 社群 | 当前入口 |
+|---|---|
+| QQ 交流群 | 群号 973836844；复制群号；查看二维码：[Memos 二维码记录](https://memo.noahanna.online/memos/carzWxqFzTdyC44jypn9YM) |
+| 微信群 | 查看二维码：[Memos 二维码记录](https://memo.noahanna.online/memos/jW7eZCgajS6NSbop3mEJSA) |
+| Telegram 群 | [直接加入](https://t.me/+cfF5RNoq3LtkMDll) |
+
+二维码按钮打开对应的 Memos 记录页面，不在网站中复制或缓存二维码图片。若 Memos 记录的访问权限或内容发生变化，需要同步检查导航页入口。
+
+## 响应式布局
+
+- 宽屏桌面：六列账号卡片、三列社群卡片。
+- 中等屏幕：三列账号卡片。
+- 手机：两列账号卡片、两列社群卡片；Hero 改为适合窄屏的纵向布局。
+- 支持键盘焦点、复制状态提示和减少动态效果偏好。
+
+## 安全与维护
+
+- 只填写本人确认的公开主页和群组入口。
+- 所有外部链接使用 HTTPS；新标签页链接使用 `rel="noopener noreferrer"`。
+- 不把服务器密码、SSH 私钥、API Key 或其他凭证提交到仓库。
+- 本仓库只保存公开静态网站文件。
