@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+Disallow: /.git/
+Disallow: /README.md
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /.git/
+Disallow: /README.md
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+Sitemap: https://social.noahanna.online/sitemap.xml
