@@ -1,4 +1,4 @@
-# SocialHub V2 — 南梁教主个人社交导航
+# SocialHub V2.1 — 南梁教主个人社交导航
 
 一个纯静态、响应式的个人社交导航页。桌面端采用横向 Hero 与六列账号卡片；手机端采用纵向 Hero、双列账号卡片和双列社群卡片。视觉延续粉紫色、猫咪女仆插画与柔和二次元风格。
 
@@ -64,36 +64,14 @@ sudo nginx -t && sudo systemctl reload nginx
 
 ## 修改账号与社群数据
 
-当前是单文件静态版。编辑 `index.html` 底部脚本中的两个数组：
+V2.1 将卡片由 JavaScript 动态生成改为可直接抓取的静态 HTML。账号和社群卡片分别位于 index.html 的 account-list、community-list 容器中，每个 article 为一张独立卡片；增删时复制或删除整张卡片即可。
 
-- `const accounts = [...]`
-- `const communities = [...]`
-
-### 账号字段
-
-| 字段 | 说明 |
-|---|---|
-| `platform` | 平台名称 |
-| `name` | 卡片显示名称 |
-| `description` | 简短介绍 |
-| `id` | 平台账号 ID，用于显示和复制 |
-| `url` | 真实主页 HTTPS 链接；未确认时留空 |
-| `icon` / `iconClass` | 卡片图标与样式 |
-
-主页链接为空时，卡片显示“主页链接待补充”，不会生成猜测链接。已有有效主页链接的卡片可整卡点击，并在新标签页打开；复制 ID 按钮独立工作。
-
-### 社群字段
-
-| 字段 | 说明 |
-|---|---|
-| `name` | 社群名称 |
-| `subtitle` | 群号或入口说明 |
-| `description` | 社群简介 |
-| `id` | 可复制的群号（如 QQ 群号） |
-| `url` | 直接加入链接（如 Telegram 邀请链接） |
-| `qrUrl` | 二维码说明/查看页面链接 |
-| `action` | 卡片按钮文字 |
-| `icon` / `iconClass` | 卡片图标与样式 |
+- 修改名称、平台、描述、ID 时，同步修改可见文字及复制按钮 data-copy。
+- 有真实主页 URL 的账号使用 account-main 的 a 标签，保留 target="_blank"、rel="noopener noreferrer"；没有 URL 的账号使用 div，显示主页链接待补充。
+- 社群二维码及加入链接位于 community-actions 中。
+- 新增已确认的个人主页时，同步更新 JSON-LD Person.sameAs、llms.txt 中的主页链接及本 README；群邀请链接不属于 sameAs。
+- 更新正文或重要入口后，同步修改 sitemap.xml 的 lastmod 为实际更新日期。
+- 保留静态 HTML 为页面事实来源，不再维护重复的 JavaScript 数据数组。
 
 ## 当前账号数据
 
@@ -131,3 +109,44 @@ sudo nginx -t && sudo systemctl reload nginx
 - 所有外部链接使用 HTTPS；新标签页链接使用 `rel="noopener noreferrer"`。
 - 不把服务器密码、SSH 私钥、API Key 或其他凭证提交到仓库。
 - 本仓库只保存公开静态网站文件。
+
+## SEO / GEO（生成式搜索优化）
+
+V2.1 保持原有主题和交互，新增 canonical、title、description、Open Graph、X 卡片基础元数据，以及 WebSite / ProfilePage / Person JSON-LD。正文加入可见的品牌介绍及常见问题；不依赖 JavaScript 即可读取账号与群组卡片。
+
+| 文件 | 用途 |
+|---|---|
+| robots.txt | 公开页面抓取规则及 sitemap 入口；允许 OAI-SearchBot，拒绝 GPTBot、ClaudeBot 的抓取请求（遵循规则的爬虫才受约束） |
+| sitemap.xml | 网站地图 |
+| favicon.svg | 猫爪图标 |
+| llms.txt | 可选的 AI 阅读摘要；不是主流搜索引擎保证采用的收录协议 |
+| e3b06f21a7cd4e829f51b6a8c09d427f.txt | IndexNow 公共验证文件，不是私密凭证 |
+
+### 部署后检查
+
+~~~bash
+cd /var/www/socialhub/public
+sudo git pull --ff-only
+curl -fsS https://social.noahanna.online/robots.txt
+curl -fsS https://social.noahanna.online/sitemap.xml
+curl -fsS https://social.noahanna.online/llms.txt
+curl -fsS https://social.noahanna.online/e3b06f21a7cd4e829f51b6a8c09d427f.txt
+~~~
+
+无需修改或重载 Nginx（前提是现有静态文件配置正常）。在 Bing Webmaster Tools、Google Search Console 完成站点验证并提交 sitemap；可按平台支持情况提交首页 URL。百度收录以百度搜索资源平台的实际资格和验证情况为准。
+
+确认 IndexNow 验证文件可从公网读取后，可执行：
+
+~~~bash
+curl -G 'https://api.indexnow.org/indexnow' \
+  --data-urlencode 'url=https://social.noahanna.online/' \
+  --data-urlencode 'key=e3b06f21a7cd4e829f51b6a8c09d427f'
+~~~
+
+IndexNow 只通知支持该协议的搜索引擎，不等于收录或排名保证。Google Search Console 需单独提交。AI 搜索抓取、收录与引用由服务决定，llms.txt 和结构化数据也不保证被采纳。
+
+参考：
+- https://developers.google.com/search/docs/appearance/ai-features
+- https://developers.google.com/search/docs/appearance/structured-data/profile-page
+- https://platform.openai.com/docs/bots
+- https://www.indexnow.org/documentation
