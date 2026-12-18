@@ -118,7 +118,10 @@ V2.1 保持原有主题和交互，新增 canonical、title、description、Open
 |---|---|
 | robots.txt | 公开页面抓取规则及 sitemap 入口；允许 OAI-SearchBot，拒绝 GPTBot、ClaudeBot 的抓取请求（遵循规则的爬虫才受约束） |
 | sitemap.xml | 网站地图 |
-| favicon.svg | 猫爪图标 |
+| favicon.ico | 多尺寸网站图标（16/32/48/64 px） |
+| favicon-96x96.png | PNG 网站图标，供搜索引擎及浏览器使用 |
+| apple-touch-icon.png | Apple 设备桌面图标（180×180） |
+| favicon.svg | 同款图标，兼容旧引用 |
 | llms.txt | 可选的 AI 阅读摘要；不是主流搜索引擎保证采用的收录协议 |
 | e3b06f21a7cd4e829f51b6a8c09d427f.txt | IndexNow 公共验证文件，不是私密凭证 |
 
